@@ -31,12 +31,13 @@ def register_apps(app):
     Per app (all optional except that something must expose a blueprint):
       models.py    imported so the ORM / migrations see the models
       events.py    imported (e.g. Flask-SocketIO handlers)
+      admin.py     imported (Flask-Admin model views, like Django's admin.py)
       views.py     must define `bp` (or a `blueprints` list)
       commands.py  `commands = [click commands]` added to the CLI
     """
     csrf = getattr(extensions, "csrf", None)
     for dotted in app.config["INSTALLED_APPS"]:
-        for sub in ("models", "events"):
+        for sub in ("models", "events", "admin"):
             if _has(f"{dotted}.{sub}"):
                 importlib.import_module(f"{dotted}.{sub}")
 

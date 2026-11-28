@@ -222,12 +222,27 @@ _ALL = [
     Extension(
         key="admin",
         title="Flask-Admin",
-        description="Auto-generated admin panel at /admin (admin)",
-        packages=("Flask-Admin",),
-        imports=("from flask_admin import Admin",),
-        instances=('admin = Admin(name="Admin")',),
+        description="Admin panel at /admin, restricted to is_admin users (needs login)",
+        packages=("Flask-Admin>=2.0",),
+        imports=(
+            "from flask_admin import Admin",
+            "",
+            "from .admin_views import SecureAdminIndexView",
+        ),
+        instances=('admin = Admin(name="Admin", index_view=SecureAdminIndexView())',),
         init=("admin.init_app(app)",),
-        notes="Register model views: admin.add_view(ModelView(Model, db.session))",
+        requires=("sqlalchemy", "login"),
+        files=(
+            ("ext/admin/admin_views.py.tpl", "core/admin_views.py"),
+            ("ext/admin/accounts_admin.py.tpl", "apps/accounts/admin.py"),
+            ("ext/admin/test_admin.py.tpl", "tests/test_admin.py"),
+        ),
+        notes=(
+            "Create an admin user with `manage.py createsuperuser`, sign in at /accounts/login, "
+            "open /admin/. Register models in apps/<name>/admin.py with SecureModelView. "
+            "If Flask-Babel is installed in this environment, also run `add babel` "
+            "(Flask-Admin uses it automatically and it must be initialised)."
+        ),
     ),
     Extension(
         key="debugtoolbar",

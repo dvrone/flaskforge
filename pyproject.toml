@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "flaskforge"
+name = "flaskforge-cli"
 version = "0.1.0"
 description = "Django-like CLI that scaffolds and extends large Flask projects"
 readme = "README.md"

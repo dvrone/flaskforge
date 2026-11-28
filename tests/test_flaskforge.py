@@ -126,3 +126,30 @@ def test_missing_marker_gives_actionable_error(runner, tmp_path, monkeypatch):
     path.write_text(path.read_text().replace("# forge:instances", ""))
     result = runner.invoke(cli, ["add", "--no-install", "cache"])
     assert result.exit_code != 0 and "forge:instances" in result.output
+
+
+def test_add_admin_pulls_login_and_secures_views(runner, tmp_path, monkeypatch):
+    root = make_project(runner, tmp_path)
+    monkeypatch.chdir(root)
+    invoke(runner, "add", "--no-install", "admin")
+    manifest = json.loads((root / ".flaskforge.json").read_text())
+    assert manifest["extensions"] == ["sqlalchemy", "login", "admin"]
+    ext_py = (root / "core/extensions.py").read_text()
+    assert "SecureAdminIndexView()" in ext_py
+    views = (root / "core/admin_views.py").read_text()
+    assert "is_admin" in views and "inaccessible_callback" in views
+    assert (root / "apps/accounts/admin.py").exists()
+    assert "Flask-Admin>=2.0" in (root / "requirements.txt").read_text()
+
+    # new apps get an admin.py with a non-clashing endpoint
+    invoke(runner, "startapp", "notes")
+    admin_py = (root / "apps/notes/admin.py").read_text()
+    assert 'endpoint="admin_notes"' in admin_py
+    assert compileall.compile_dir(str(root), quiet=1)
+
+
+def test_generated_readme_and_requirements(runner, tmp_path):
+    root = make_project(runner, tmp_path)
+    assert "flaskforge-cli" in (root / "requirements-dev.txt").read_text()
+    readme = (root / "README.md").read_text()
+    assert "Getting started" in readme and "cp .env.example" not in readme

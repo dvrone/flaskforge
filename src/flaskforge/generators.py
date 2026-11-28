@@ -157,6 +157,8 @@ def create_app(project: Project, name: str, api: bool = False, force: bool = Fal
             files.append(("app/forms.py.tpl", f"apps/{name}/forms.py"))
     elif "marshmallow" in exts:
         files.append(("app/schemas.py.tpl", f"apps/{name}/schemas.py"))
+    if "admin" in exts and "sqlalchemy" in exts:
+        files.append(("app/admin.py.tpl", f"apps/{name}/admin.py"))
     _render_files(project, files, ctx, force)
     register_app(project, f"apps.{name}")
     project.save()

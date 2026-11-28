@@ -1,62 +1,128 @@
 # flaskforge
 
-Flask uchun Django'ga o'xshash CLI: katta loyiha strukturasini avtomatik yaratadi va
-Flask extensionlarini bitta buyruq bilan ulaydi.
-
-## O'rnatish
-
-```bash
-pip install -e .
-```
-
-## Ishlatish
+A Django-like CLI for Flask. It scaffolds a large, well-structured Flask project
+(app factory, settings per environment, Django-style `INSTALLED_APPS`, tests, Docker)
+and wires up Flask extensions with a single command.
 
 ```bash
-flaskforge startproject shop --preset web      # minimal | web | api | full
+pipx install flaskforge-cli          # or: pip install flaskforge-cli
+flaskforge startproject shop --preset web
 cd shop
 python -m venv .venv && source .venv/bin/activate
-pip install -r requirements-dev.txt && pip install -e /path/to/flaskforge
-
-python manage.py startapp blog                 # apps/blog (HTML blueprint)
-python manage.py startapp posts --api          # apps/posts (JSON API, /api/posts)
-python manage.py add mail cache limiter        # extension qo'shish (pip install + kod ulash)
-python manage.py makemigrations -m "initial"   # Flask-Migrate (init avtomatik)
-python manage.py migrate
-python manage.py createsuperuser               # `add login` dan keyin
-python manage.py runserver                     # http://127.0.0.1:8000
-python manage.py extensions                    # ro'yxat
+pip install -r requirements-dev.txt
+python manage.py makemigrations -m "initial" && python manage.py migrate
+python manage.py createsuperuser
+python manage.py runserver           # http://127.0.0.1:8000
 ```
 
-`flaskforge startapp|add|extensions` loyihaning istalgan papkasidan ham ishlaydi.
+The PyPI package is called **`flaskforge-cli`**; the command and the Python package are `flaskforge`.
+Requires Python 3.9+.
 
-## Yaratiladigan struktura
+## Commands
+
+Global (`flaskforge ...`):
+
+| Command | What it does |
+| --- | --- |
+| `startproject NAME [DIR] [--preset P] [-e EXT,...] [--install]` | Create a project. Presets: `minimal`, `web`, `api`, `full` |
+| `startapp NAME [--api]` | Create an app under `apps/` and register it in `INSTALLED_APPS` |
+| `add EXT... [--no-install] [--force]` | `pip install` extensions and wire them into the project |
+| `extensions` | List supported extensions and which are installed |
+
+`startapp`, `add` and `extensions` work from any subdirectory of a project.
+
+Project-level (`python manage.py ...`) - the commands above plus:
+
+| Command | What it does |
+| --- | --- |
+| `runserver [-h HOST] [-p PORT]` | Dev server (port 8000, autoreload and debugger in development) |
+| `makemigrations [-m MSG]` | Create migrations (runs `init` the first time) |
+| `migrate` / `rollback` | Apply / revert migrations |
+| `createsuperuser` | Create an admin user (when `login` is installed) |
+| `check` | Load the app and report blueprints and routes |
+| `shell`, `routes`, `run` | Built-in Flask commands |
+
+## Generated layout
 
 ```
-config/settings.py   Base/Development/Testing/Production, INSTALLED_APPS
-core/__init__.py     create_app() - app factory, INSTALLED_APPS ni avtomatik yuklaydi
-core/extensions.py   db, login_manager, ... (marker'lar orqali avtomatik to'ldiriladi)
-apps/<name>/         views.py (bp), models.py, [forms.py, schemas.py, events.py, commands.py]
-templates/ static/ tests/ wsgi.py Dockerfile .env
+config/settings.py   Base / Development / Testing / Production configs, INSTALLED_APPS
+core/__init__.py     create_app() factory; loads every app in INSTALLED_APPS
+core/extensions.py   extension instances (db, login_manager, ...), filled in by `add`
+apps/<name>/         views.py (bp), models.py, templates/<name>/, tests in tests/
+templates/ static/   shared templates (base.html) and assets
+tests/               pytest, with app/client fixtures
+wsgi.py Dockerfile .env
 ```
 
-Har bir app'dan avtomatik yuklanadi: `models.py`, `events.py`, `views.py` (`bp`),
-`commands.py` (`commands = [...]` -> `manage.py` buyruqlari).
+Each app in `INSTALLED_APPS` is auto-loaded:
 
-## Qo'llab-quvvatlanadigan extensionlar
+| File | Purpose |
+| --- | --- |
+| `models.py` | Imported so the ORM and migrations see your models |
+| `events.py` | Imported (e.g. Flask-SocketIO handlers) |
+| `admin.py` | Imported (Flask-Admin model views, like Django's `admin.py`) |
+| `views.py` | Must define `bp` (or a `blueprints` list) |
+| `commands.py` | `commands = [...]` are added to the CLI |
 
-sqlalchemy, migrate, login (apps/accounts bilan), wtf (CSRF), mail, cors, jwt, cache,
-limiter, babel, marshmallow, socketio, admin, debugtoolbar, talisman, compress.
+Blueprints mounted under `/api` are exempt from CSRF (token-authenticated JSON APIs).
 
-Yangisini qo'shish: `src/flaskforge/registry.py` ichiga bitta `Extension(...)` yozuvi.
+## Supported extensions
 
-## Qanday ishlaydi
+| Key | Package | Notes |
+| --- | --- | --- |
+| `sqlalchemy` | Flask-SQLAlchemy | `db`, `TimestampMixin` in `core/mixins.py` |
+| `migrate` | Flask-Migrate | Requires `sqlalchemy` |
+| `login` | Flask-Login | Scaffolds `apps/accounts` (User, register, login, logout, `createsuperuser`) |
+| `admin` | Flask-Admin | Panel at `/admin`, **restricted to `is_admin` users**; requires `login` |
+| `wtf` | Flask-WTF | Forms and global CSRF protection |
+| `mail` | Flask-Mail | |
+| `cors` | Flask-CORS | Applied to `/api/*` |
+| `jwt` | Flask-JWT-Extended | |
+| `cache` | Flask-Caching | |
+| `limiter` | Flask-Limiter | |
+| `babel` | Flask-Babel | |
+| `marshmallow` | Flask-Marshmallow | Requires `sqlalchemy` |
+| `socketio` | Flask-SocketIO | `runserver` uses `socketio.run()` automatically |
+| `debugtoolbar` | Flask-DebugToolbar | Dev dependency, active only when `DEBUG=True` |
+| `talisman` | Flask-Talisman | HTTPS forced in production |
+| `compress` | Flask-Compress | |
 
-`add` buyrug'i `core/extensions.py` va `config/settings.py` ichidagi `# forge:...`
-izohlari (marker) tepasiga kod qo'shadi. Amal idempotent: ikki marta ishlatsangiz
-hech narsa takrorlanmaydi. Mavjud fayllar `--force`siz ustidan yozilmaydi.
+Dependencies are resolved automatically (`add admin` also adds `login` and `sqlalchemy`).
+Add a new extension by appending one `Extension(...)` entry to `src/flaskforge/registry.py`.
 
-## Test
+### Admin panel
 
 ```bash
-pip install -e ".[dev]" && pytest
+python manage.py add admin
+python manage.py createsuperuser
+python manage.py runserver
+# sign in at /accounts/login, then open /admin/
 ```
+
+Register models of your own apps in `apps/<name>/admin.py` (generated automatically by
+`startapp` when `admin` is installed). Always use `SecureModelView` from `core/admin_views.py`:
+a bare Flask-Admin view has no access control. Anonymous visitors are redirected to the login
+page and signed-in non-admins get `403`.
+
+If Flask-Babel is installed in your environment, also run `add babel`: Flask-Admin uses it
+automatically and it must be initialised.
+
+## How it works
+
+`add` inserts code above the `# forge:...` marker comments in `core/extensions.py` and
+`config/settings.py` - please keep those comments. Operations are idempotent (running the same
+command twice changes nothing) and existing files are never overwritten without `--force`.
+Project metadata lives in `.flaskforge.json`.
+
+## Development
+
+```bash
+git clone https://github.com/dvrone/flaskforge.git && cd flaskforge
+pip install -e ".[dev]"
+pytest
+python -m build && twine upload dist/*   # release (bump the version first)
+```
+
+## License
+
+See [LICENSE](LICENSE).
