@@ -4,6 +4,7 @@ import json
 import pytest
 from click.testing import CliRunner
 
+from flaskforge import __version__
 from flaskforge.cli import cli
 from flaskforge.registry import EXTENSIONS, PRESETS, resolve_key
 
@@ -315,3 +316,49 @@ def test_startproject_uses_directory_name_with_dot(runner, tmp_path, monkeypatch
     monkeypatch.chdir(repo)
     assert invoke(runner, "startproject", ".").exit_code == 0
     assert json.loads((repo / ".flaskforge.json").read_text())["project"] == "flask-notes-app"
+
+
+def test_cli_help_and_version(runner):
+    help_result = invoke(runner, "--help")
+    assert help_result.exit_code == 0, help_result.output
+    for command in ("startproject", "startapp", "add", "extensions"):
+        assert f"  {command} " in help_result.output
+
+    version_result = invoke(runner, "--version")
+    assert version_result.exit_code == 0, version_result.output
+    assert version_result.output.strip() == f"flaskforge, version {__version__}"
+
+
+@pytest.mark.parametrize("preset", sorted(PRESETS))
+def test_startproject_records_preset_extensions(runner, tmp_path, preset):
+    root = make_project(runner, tmp_path, "--preset", preset)
+    manifest = json.loads((root / ".flaskforge.json").read_text())
+    assert sorted(manifest["extensions"]) == sorted(PRESETS[preset])
+
+
+@pytest.mark.parametrize(
+    ("name", "options", "message"),
+    [
+        ("1demo", [], "not a valid project name"),
+        ("demo", ["--preset", "unknown"], "Invalid value for '--preset'"),
+        ("demo", ["--with", "nonexistent-extension"], "Unknown extension"),
+    ],
+)
+def test_startproject_rejects_invalid_inputs_without_writing(
+    runner, tmp_path, name, options, message
+):
+    target = tmp_path / "project"
+    result = invoke(runner, "startproject", name, str(target), *options)
+    assert result.exit_code != 0
+    assert message in result.output
+    assert not target.exists()
+
+
+def test_startapp_registers_in_manifest_and_settings(runner, tmp_path, monkeypatch):
+    root = make_project(runner, tmp_path)
+    monkeypatch.chdir(root)
+    result = invoke(runner, "startapp", "notes")
+    assert result.exit_code == 0, result.output
+    manifest = json.loads((root / ".flaskforge.json").read_text())
+    assert manifest["apps"] == ["apps.main", "apps.notes"]
+    assert (root / "config/settings.py").read_text().count('"apps.notes",') == 1
