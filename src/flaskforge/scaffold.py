@@ -121,20 +121,48 @@ def inject(path: Path, marker: str, lines: Sequence[str]) -> bool:
     return True
 
 
-def set_env(path: Path, pairs: Iterable[tuple]) -> None:
-    """Append KEY=value lines that are not defined yet."""
+def parse_env(text: str) -> list:
+    """``KEY=value`` lines of a dotenv-style text as (key, value) pairs."""
+    pairs = []
+    for line in text.splitlines():
+        if "=" in line and not line.lstrip().startswith("#"):
+            key, value = line.split("=", 1)
+            pairs.append((key.strip(), value))
+    return pairs
+
+
+def merge_lines(path: Path, text: str) -> list:
+    """Append the non-comment lines of ``text`` that ``path`` does not have yet.
+
+    Used for files like .gitignore: existing content is never touched, only
+    missing entries are added at the end. Returns the lines that were added.
+    """
+    existing = path.read_text(encoding="utf-8")
+    have = {l.strip() for l in existing.splitlines()}
+    missing = [l for l in text.splitlines() if l.strip() and not l.lstrip().startswith("#") and l.strip() not in have]
+    if not missing:
+        return []
+    if existing and not existing.endswith("\n"):
+        existing += "\n"
+    path.write_text(existing + "\n# Added by flaskforge\n" + "\n".join(missing) + "\n", encoding="utf-8")
+    return missing
+
+
+def set_env(path: Path, pairs: Iterable[tuple]) -> list:
+    """Append KEY=value lines that are not defined yet. Returns the added keys."""
     existing = path.read_text(encoding="utf-8") if path.exists() else ""
     keys = {
         l.split("=", 1)[0].strip()
         for l in existing.splitlines()
         if "=" in l and not l.lstrip().startswith("#")
     }
-    new = [f"{k}={v}" for k, v in pairs if k not in keys]
-    if not new:
-        return
+    added = [(k, v) for k, v in pairs if k not in keys]
+    if not added:
+        return []
     if existing and not existing.endswith("\n"):
         existing += "\n"
-    path.write_text(existing + "\n".join(new) + "\n", encoding="utf-8")
+    path.write_text(existing + "\n".join(f"{k}={v}" for k, v in added) + "\n", encoding="utf-8")
+    return [k for k, _ in added]
 
 
 def _norm(pkg: str) -> str:

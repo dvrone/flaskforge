@@ -19,6 +19,8 @@ from .scaffold import (
     Project,
     add_requirements,
     inject,
+    merge_lines,
+    parse_env,
     render,
     set_env,
     write_file,
@@ -77,8 +79,70 @@ def parse_with(values) -> list:
     return keys
 
 
+# Files that already exist in the target directory are handled, never clobbered:
+KEEP_FILES = {"README.md"}                 # left exactly as it is
+MERGE_LINES = {".gitignore"}               # missing entries are appended
+MERGE_ENV = {".env", ".env.example"}       # missing KEY=value pairs are appended
+_PRESERVED = KEEP_FILES | MERGE_LINES | MERGE_ENV
+
+
+def _project_files() -> list:
+    """(template name, destination path relative to the project root) for the base project."""
+    base = TEMPLATES_DIR / "project"
+    files = []
+    for tpl in sorted(base.rglob("*.tpl")):
+        rel = tpl.relative_to(base)
+        parts = list(rel.parts)
+        parts[-1] = parts[-1][: -len(".tpl")]
+        parts = [("." + p[4:]) if p.startswith("dot_") else p for p in parts]
+        files.append(("project/" + rel.as_posix(), "/".join(parts)))
+    return files
+
+
+def _planned_destinations(keys: list) -> list:
+    """Every file `startproject` is going to write, including extension scaffolding."""
+    stub = Project(Path("."), {"project": "x", "extensions": [], "apps": []})
+    dests = [dest for _, dest in _project_files()] + [MANIFEST]
+    dests += [dest for ext in _plan(stub, keys) for _, dest in ext.files]
+    return dests
+
+
+def _inspect_target(target: Path, dests: list) -> tuple:
+    """Return (conflicts, blocked) for the planned files.
+
+    conflicts: files that exist and would be overwritten (preserved/merged files excluded)
+    blocked:   paths where a directory/file of the wrong kind is in the way (never overwritten)
+    """
+    conflicts, blocked = [], []
+    for rel in dests:
+        path = target / rel
+        parents = [p for p in Path(rel).parents if str(p) != "."]
+        if path.is_dir() or any((target / p).is_file() for p in parents):
+            blocked.append(rel)
+        elif path.exists() and rel not in _PRESERVED:
+            conflicts.append(rel)
+    return conflicts, blocked
+
+
+def _report_dry_run(target: Path, dests: list, conflicts: list, blocked: list) -> None:
+    keep = [d for d in dests if d in KEEP_FILES and (target / d).exists()]
+    merge = [d for d in dests if d in MERGE_LINES | MERGE_ENV and (target / d).exists()]
+    skip = set(keep) | set(merge)
+    new = [d for d in dests if d not in skip and d not in conflicts and d not in blocked]
+    click.secho(f"Dry run - nothing was written. Target: {target}", bold=True)
+    click.echo(f"  would create   {len(new)} files")
+    for label, items, color in (
+        ("keep as is", keep, "yellow"),
+        ("merge into", merge, "yellow"),
+        ("OVERWRITE (needs --force)", conflicts, "red"),
+        ("BLOCKED (in the way)", blocked, "red"),
+    ):
+        for item in items:
+            click.secho(f"  {label:<26} {item}", fg=color)
+
+
 def create_project(name: str, directory: str | None, preset: str, extra: list,
-                   install: bool, force: bool) -> Project:
+                   install: bool, force: bool, dry_run: bool = False) -> Project | None:
     target = Path(directory or (name if name != "." else ".")).resolve()
     display_name = target.name if name == "." else name
     if not _PROJECT_RE.match(display_name):
@@ -86,8 +150,35 @@ def create_project(name: str, directory: str | None, preset: str, extra: list,
             f"'{display_name}' is not a valid project name "
             "(letters, digits, '-' and '_'; must start with a letter)."
         )
-    if target.exists() and any(target.iterdir()) and not force:
-        raise click.ClickException(f"Directory {target} is not empty (use --force to continue).")
+    if target.exists() and not target.is_dir():
+        raise click.ClickException(f"{target} exists and is not a directory.")
+
+    keys = list(dict.fromkeys(PRESETS[preset] + extra))
+    dests = _planned_destinations(keys)
+    conflicts, blocked = _inspect_target(target, dests) if target.exists() else ([], [])
+
+    if dry_run:
+        _report_dry_run(target, dests, conflicts, blocked)
+        return None
+    if blocked:
+        raise click.ClickException(
+            f"Cannot create the project in {target}: a directory or file is in the way of:\n"
+            + "\n".join(f"  {b}" for b in blocked)
+            + "\nMove or rename it first (--force never replaces directories)."
+        )
+    if conflicts and not force:
+        shown = "\n".join(f"  {c}" for c in conflicts)
+        already = (
+            f"{target} already contains a flaskforge project ({MANIFEST}).\n"
+            if MANIFEST in conflicts else ""
+        )
+        raise click.ClickException(
+            f"{already}These files already exist in {target} and would be overwritten:\n{shown}\n"
+            "Nothing was written. Move them away, or re-run with --force to overwrite them "
+            "(README.md, .gitignore and .env files are always preserved)."
+        )
+    if conflicts:
+        click.secho(f"--force: overwriting {len(conflicts)} existing file(s)", fg="red")
     target.mkdir(parents=True, exist_ok=True)
 
     project = Project(target, {
@@ -99,23 +190,25 @@ def create_project(name: str, directory: str | None, preset: str, extra: list,
     ctx = _ctx(project, secret_key=secrets.token_urlsafe(50))
 
     click.secho(f"Creating project '{display_name}' in {target}", bold=True)
-    base = TEMPLATES_DIR / "project"
-    for tpl in sorted(base.rglob("*.tpl")):
-        rel = tpl.relative_to(base)
-        parts = list(rel.parts)
-        parts[-1] = parts[-1][: -len(".tpl")]
-        parts = [("." + p[4:]) if p.startswith("dot_") else p for p in parts]
-        write_file(
-            target.joinpath(*parts),
-            render("project/" + rel.as_posix(), ctx),
-            root=target,
-            force=force,
-        )
+    for tpl_name, rel in _project_files():
+        path = target / rel
+        content = render(tpl_name, ctx)
+        if path.exists() and rel in KEEP_FILES:
+            click.secho(f"  keep     {rel} (already exists, left untouched)", fg="yellow")
+        elif path.exists() and rel in MERGE_LINES:
+            added = merge_lines(path, content)
+            click.secho(f"  merge    {rel} (+{len(added)} entries)" if added
+                        else f"  keep     {rel} (already has every entry)", fg="yellow")
+        elif path.exists() and rel in MERGE_ENV:
+            added = set_env(path, parse_env(content))
+            click.secho(f"  merge    {rel} (+{', '.join(added)})" if added
+                        else f"  keep     {rel} (already has every key)", fg="yellow")
+        else:
+            write_file(path, content, root=target, force=True)  # conflicts were vetted above
     project.save()
 
-    keys = list(dict.fromkeys(PRESETS[preset] + extra))
     if keys:
-        add_extensions(project, keys, install=False)
+        add_extensions(project, keys, install=False, force=force)
 
     if install:
         _pip_install(["-r", str(target / "requirements-dev.txt")])

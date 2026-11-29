@@ -31,6 +31,28 @@ Global (`flaskforge ...`):
 
 `startapp`, `add` and `extensions` work from any subdirectory of a project.
 
+### Initialising inside an existing directory (e.g. a fresh git clone)
+
+```bash
+git clone git@github.com:you/flask-notes-app.git && cd flask-notes-app
+flaskforge startproject flask_notes . --preset web
+```
+
+`startproject` works in a non-empty directory. Existing files are never clobbered:
+
+| Existing file | What happens |
+| --- | --- |
+| `README.md` | kept exactly as is |
+| `.gitignore` | missing entries are appended, your lines stay first |
+| `.env`, `.env.example` | missing `KEY=value` pairs are appended, your values stay |
+| `.git/`, `LICENSE`, any file flaskforge does not generate | untouched |
+| any other file flaskforge generates (`manage.py`, `config/settings.py`, ...) | **conflict** |
+
+All conflicts are detected before anything is written; if there are any, the command lists them
+and exits without changing a single file. Move the files away, or pass `--force` to overwrite
+them (README.md, `.gitignore` and `.env` files are still preserved, and directories are never
+replaced). Use `--dry-run` to preview the result without writing anything.
+
 Project-level (`python manage.py ...`) - the commands above plus:
 
 | Command | What it does |

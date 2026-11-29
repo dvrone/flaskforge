@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import click
 
 from .generators import add_extensions, create_app, create_project, parse_with
@@ -18,10 +20,19 @@ from .scaffold import Project
               help="Extra extensions (repeat or comma-separate). See `flaskforge extensions`.")
 @click.option("--install/--no-install", default=False, show_default=True,
               help="pip install the project's requirements right away.")
-@click.option("--force", is_flag=True, help="Allow a non-empty directory / overwrite files.")
-def startproject(name, directory, preset, with_, install, force):
-    project = create_project(name, directory, preset, parse_with(with_), install, force)
-    cd = "" if name == "." else f"  cd {directory or name}\n"
+@click.option("--force", is_flag=True,
+              help="Overwrite existing files that clash with generated ones. README.md, .gitignore "
+                   "and .env files are always preserved/merged, directories are never replaced.")
+@click.option("--dry-run", is_flag=True, help="Show what would happen (and any conflicts); write nothing.")
+def startproject(name, directory, preset, with_, install, force, dry_run):
+    """Works in an existing directory too (e.g. a fresh git clone): files that do not
+    clash are added, README.md is kept, .gitignore/.env are merged, and clashes abort
+    before anything is written."""
+    project = create_project(name, directory, preset, parse_with(with_), install, force, dry_run)
+    if project is None:
+        return
+    here = Path(directory or name).resolve() == Path.cwd().resolve()
+    cd = "" if here else f"  cd {directory or name}\n"
     click.secho("\nProject ready. Next steps:", bold=True)
     click.echo(
         f"{cd}"

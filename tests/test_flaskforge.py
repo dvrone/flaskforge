@@ -55,13 +55,6 @@ def test_startproject_minimal_layout(runner, tmp_path):
     assert compileall.compile_dir(str(root), quiet=1)
 
 
-def test_startproject_refuses_non_empty_dir(runner, tmp_path):
-    (tmp_path / "demo").mkdir()
-    (tmp_path / "demo" / "x.txt").write_text("hi")
-    result = runner.invoke(cli, ["startproject", "demo", str(tmp_path / "demo")])
-    assert result.exit_code != 0 and "not empty" in result.output
-
-
 def test_add_extension_is_idempotent_and_resolves_requires(runner, tmp_path, monkeypatch):
     root = make_project(runner, tmp_path)
     monkeypatch.chdir(root)
@@ -191,3 +184,134 @@ def test_startapp_api_singular_model_and_schema(runner, tmp_path, monkeypatch):
     assert "class BlogCategory(TimestampMixin" in (root / "apps/blog_categories/models.py").read_text()
     assert "class BlogCategorySchema" in (root / "apps/blog_categories/schemas.py").read_text()
     assert 'url_prefix="/api/blog_categories"' in (root / "apps/blog_categories/views.py").read_text()
+
+
+# --------------------------------------------------------------------------- issue #2
+def _existing_repo(tmp_path, **files):
+    """A fresh `git clone`-like directory: .git/, README.md, LICENSE and a few extras."""
+    repo = tmp_path / "flask-notes-app"
+    (repo / ".git").mkdir(parents=True)
+    (repo / ".git" / "HEAD").write_text("ref: refs/heads/main\n")
+    (repo / "README.md").write_text("# flask-notes-app\nMy notes\n")
+    (repo / "LICENSE").write_text("MIT\n")
+    for rel, content in files.items():
+        path = repo / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content)
+    return repo
+
+
+def _tree(root):
+    return {p.relative_to(root).as_posix(): p.read_bytes() for p in root.rglob("*") if p.is_file()}
+
+
+def test_startproject_in_existing_repo_preserves_files(runner, tmp_path, monkeypatch):
+    """The workflow from the issue: `flaskforge startproject flask_notes . --preset web`."""
+    repo = _existing_repo(
+        tmp_path,
+        **{".gitignore": "node_modules/\n.venv/\n", ".env": "MY_TOKEN=abc\n", "notes.txt": "keep me\n"},
+    )
+    monkeypatch.chdir(repo)
+    result = invoke(runner, "startproject", "flask_notes", ".", "--preset", "web")
+    assert result.exit_code == 0, result.output
+
+    # untouched
+    assert (repo / "README.md").read_text() == "# flask-notes-app\nMy notes\n"
+    assert (repo / "LICENSE").read_text() == "MIT\n"
+    assert (repo / "notes.txt").read_text() == "keep me\n"
+    assert (repo / ".git" / "HEAD").read_text() == "ref: refs/heads/main\n"
+    # merged, existing content first
+    gitignore = (repo / ".gitignore").read_text()
+    assert gitignore.startswith("node_modules/\n.venv/\n")
+    assert "__pycache__/" in gitignore and gitignore.count(".venv/") == 1
+    env = (repo / ".env").read_text()
+    assert env.startswith("MY_TOKEN=abc\n") and "SECRET_KEY=" in env and "DATABASE_URL" in env
+    # the project itself was generated
+    assert (repo / "manage.py").exists() and (repo / "apps/accounts/models.py").exists()
+    assert json.loads((repo / ".flaskforge.json").read_text())["project"] == "flask_notes"
+    assert "cd ." not in result.output
+    assert compileall.compile_dir(str(repo / "apps"), quiet=1)
+
+
+def test_merge_is_idempotent_for_gitignore_and_env(runner, tmp_path, monkeypatch):
+    repo = _existing_repo(tmp_path)
+    monkeypatch.chdir(repo)
+    invoke(runner, "startproject", "demo", ".")
+    first = {p: (repo / p).read_text() for p in [".gitignore", ".env", ".env.example"]}
+    invoke(runner, "startproject", "demo", ".", "--force")  # same project again
+    again = {p: (repo / p).read_text() for p in first}
+    assert first[".gitignore"] == again[".gitignore"]
+    assert first[".env"] == again[".env"]  # the SECRET_KEY is not regenerated
+
+
+def test_conflicts_abort_before_writing_anything(runner, tmp_path, monkeypatch):
+    repo = _existing_repo(tmp_path, **{"manage.py": "print('mine')\n", "config/settings.py": "X = 1\n"})
+    before = _tree(repo)
+    monkeypatch.chdir(repo)
+    result = runner.invoke(cli, ["startproject", "demo", ".", "--preset", "web"])
+    assert result.exit_code != 0
+    assert "manage.py" in result.output and "config/settings.py" in result.output
+    assert "--force" in result.output and "Nothing was written" in result.output
+    assert _tree(repo) == before  # atomic: not a single file was created or changed
+
+
+def test_extension_scaffold_conflicts_are_detected_up_front(runner, tmp_path, monkeypatch):
+    repo = _existing_repo(tmp_path, **{"apps/accounts/models.py": "# mine\n"})
+    before = _tree(repo)
+    monkeypatch.chdir(repo)
+    result = runner.invoke(cli, ["startproject", "demo", ".", "--preset", "web"])
+    assert result.exit_code != 0 and "apps/accounts/models.py" in result.output
+    assert _tree(repo) == before
+    # without the login extension there is no clash
+    assert runner.invoke(cli, ["startproject", "demo", "."]).exit_code == 0
+
+
+def test_force_overwrites_conflicts_but_keeps_readme(runner, tmp_path, monkeypatch):
+    repo = _existing_repo(tmp_path, **{"manage.py": "print('mine')\n"})
+    monkeypatch.chdir(repo)
+    result = invoke(runner, "startproject", "demo", ".", "--force")
+    assert result.exit_code == 0
+    assert "overwriting 1 existing file" in result.output
+    assert "print('mine')" not in (repo / "manage.py").read_text()
+    assert (repo / "README.md").read_text() == "# flask-notes-app\nMy notes\n"
+
+
+def test_directory_in_the_way_is_never_replaced(runner, tmp_path, monkeypatch):
+    repo = _existing_repo(tmp_path)
+    (repo / "manage.py").mkdir()
+    (repo / "manage.py" / "keep.txt").write_text("x")
+    monkeypatch.chdir(repo)
+    for args in (["startproject", "demo", "."], ["startproject", "demo", ".", "--force"]):
+        result = runner.invoke(cli, args)
+        assert result.exit_code != 0 and "in the way" in result.output
+    assert (repo / "manage.py" / "keep.txt").exists()
+    assert not (repo / "config").exists()
+
+
+def test_existing_flaskforge_project_needs_force(runner, tmp_path, monkeypatch):
+    root = make_project(runner, tmp_path)
+    result = runner.invoke(cli, ["startproject", "demo", str(root)])
+    assert result.exit_code != 0 and "already contains a flaskforge project" in result.output
+
+
+def test_dry_run_writes_nothing(runner, tmp_path, monkeypatch):
+    repo = _existing_repo(tmp_path, **{"manage.py": "print('mine')\n", ".gitignore": "x\n"})
+    before = _tree(repo)
+    monkeypatch.chdir(repo)
+    result = invoke(runner, "startproject", "demo", ".", "--preset", "web", "--dry-run")
+    assert result.exit_code == 0
+    assert "nothing was written" in result.output
+    assert "OVERWRITE" in result.output and "manage.py" in result.output
+    assert "keep as is" in result.output and "README.md" in result.output
+    assert "merge into" in result.output and ".gitignore" in result.output
+    assert _tree(repo) == before
+    # a dry run also works for a directory that does not exist yet
+    fresh = invoke(runner, "startproject", "demo", str(tmp_path / "new"), "--dry-run")
+    assert fresh.exit_code == 0 and not (tmp_path / "new").exists()
+
+
+def test_startproject_uses_directory_name_with_dot(runner, tmp_path, monkeypatch):
+    repo = _existing_repo(tmp_path)
+    monkeypatch.chdir(repo)
+    assert invoke(runner, "startproject", ".").exit_code == 0
+    assert json.loads((repo / ".flaskforge.json").read_text())["project"] == "flask-notes-app"
