@@ -64,6 +64,12 @@ Each app in `INSTALLED_APPS` is auto-loaded:
 | `views.py` | Must define `bp` (or a `blueprints` list) |
 | `commands.py` | `commands = [...]` are added to the CLI |
 
+Apps are named in the plural and classes in the singular: `startapp products` creates
+`apps/products/` (URL `/products/`, templates in `products/`) with `Product`, `ProductForm` and
+`ProductSchema`; only the last word of a snake_case name is singularized (`blog_categories` ->
+`BlogCategory`), and irregular plurals (`people` -> `Person`) and uncountable words (`news` -> `News`)
+are handled.
+
 Blueprints mounted under `/api` are exempt from CSRF (token-authenticated JSON APIs).
 
 ## Supported extensions

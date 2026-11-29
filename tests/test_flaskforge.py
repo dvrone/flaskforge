@@ -153,3 +153,41 @@ def test_generated_readme_and_requirements(runner, tmp_path):
     assert "flaskforge-cli" in (root / "requirements-dev.txt").read_text()
     readme = (root / "README.md").read_text()
     assert "Getting started" in readme and "cp .env.example" not in readme
+
+
+def test_startapp_uses_singular_classes_but_keeps_plural_names(runner, tmp_path, monkeypatch):
+    """Acceptance criteria of issue #1."""
+    root = make_project(runner, tmp_path, "--preset", "web", "-e", "marshmallow,admin")
+    monkeypatch.chdir(root)
+    assert invoke(runner, "startapp", "products").exit_code == 0
+
+    # plural directory, template directory, URL prefix, blueprint and test file names
+    assert (root / "apps/products").is_dir()
+    assert not (root / "apps/product").exists()
+    assert (root / "apps/products/templates/products/index.html").exists()
+    assert (root / "tests/test_products.py").exists()
+    views = (root / "apps/products/views.py").read_text()
+    assert 'Blueprint("products"' in views and 'url_prefix="/products"' in views
+    assert '"apps.products",' in (root / "config/settings.py").read_text()
+
+    # singular classes
+    models = (root / "apps/products/models.py").read_text()
+    assert "class Product(TimestampMixin, db.Model):" in models
+    assert "class Products" not in models
+    assert "class ProductForm(FlaskForm):" in (root / "apps/products/forms.py").read_text()
+    assert "from .models import Product\n" in (root / "apps/products/admin.py").read_text()
+
+    # plural headings in the UI
+    index = (root / "apps/products/templates/products/index.html").read_text()
+    assert "<h1>Products</h1>" in index
+    assert compileall.compile_dir(str(root), quiet=1)
+
+
+def test_startapp_api_singular_model_and_schema(runner, tmp_path, monkeypatch):
+    root = make_project(runner, tmp_path, "--preset", "api")
+    monkeypatch.chdir(root)
+    invoke(runner, "startapp", "blog_categories", "--api")
+    assert (root / "apps/blog_categories").is_dir()
+    assert "class BlogCategory(TimestampMixin" in (root / "apps/blog_categories/models.py").read_text()
+    assert "class BlogCategorySchema" in (root / "apps/blog_categories/schemas.py").read_text()
+    assert 'url_prefix="/api/blog_categories"' in (root / "apps/blog_categories/views.py").read_text()

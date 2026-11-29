@@ -11,6 +11,7 @@ from pathlib import Path
 import click
 
 from . import __version__
+from .naming import class_name_for, title_for
 from .registry import EXTENSIONS, PRESETS, Extension, resolve_key
 from .scaffold import (
     MANIFEST,
@@ -140,7 +141,8 @@ def create_app(project: Project, name: str, api: bool = False, force: bool = Fal
     ctx = _ctx(
         project,
         app_name=name,
-        class_name="".join(p.capitalize() for p in name.split("_")),
+        class_name=class_name_for(name),  # singular: products -> Product
+        app_title=title_for(name),  # plural heading: products -> Products
         api=api,
     )
     click.secho(f"Creating {'API ' if api else ''}app '{name}'", bold=True)

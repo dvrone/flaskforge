@@ -9,7 +9,7 @@ admin.add_view(
     SecureModelView(
         [[ class_name ]],
         db,
-        name="[[ class_name ]]",
+        name="[[ app_title ]]",
         endpoint="admin_[[ app_name ]]",
         url="[[ app_name ]]",
     )
