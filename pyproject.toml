@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "flaskforge-cli"
-version = "0.1.1"
+version = "0.1.2"
 description = "Django-like CLI that scaffolds and extends large Flask projects"
 readme = "README.md"
 requires-python = ">=3.9"
