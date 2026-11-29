@@ -1,10 +1,10 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/dvrone/flaskforge/main/logo.png" alt="flaskforge logo" width="160">
+  <img src="https://raw.githubusercontent.com/dvrone/flaskforge/main/logo.png" alt="flaskforge logo" width="400">
 </p>
 
-<h1 align="center">flaskforge</h1>
+<p align="center"><b>A Django-like CLI for Flask.</b></p>
 
-A Django-like CLI for Flask. It scaffolds a large, well-structured Flask project
+flaskforge scaffolds a large, well-structured Flask project
 (app factory, settings per environment, Django-style `INSTALLED_APPS`, tests, Docker)
 and wires up Flask extensions with a single command.
 
