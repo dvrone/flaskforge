@@ -1,4 +1,8 @@
-# flaskforge
+<p align="center">
+  <img src="https://raw.githubusercontent.com/dvrone/flaskforge/main/logo.png" alt="flaskforge logo" width="160">
+</p>
+
+<h1 align="center">flaskforge</h1>
 
 A Django-like CLI for Flask. It scaffolds a large, well-structured Flask project
 (app factory, settings per environment, Django-style `INSTALLED_APPS`, tests, Docker)
