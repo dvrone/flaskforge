@@ -4,6 +4,11 @@
 
 <p align="center"><b>A Django-like CLI for Flask.</b></p>
 
+<p align="center">
+  <a href="https://github.com/dvrone/flaskforge/actions/workflows/tests.yml"><img src="https://github.com/dvrone/flaskforge/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
+  <a href="https://pypi.org/project/flaskforge-cli/"><img src="https://img.shields.io/pypi/v/flaskforge-cli" alt="PyPI version"></a>
+</p>
+
 flaskforge scaffolds a large, well-structured Flask project
 (app factory, settings per environment, Django-style `INSTALLED_APPS`, tests, Docker)
 and wires up Flask extensions with a single command.
@@ -24,16 +29,29 @@ Requires Python 3.9+.
 
 ## Commands
 
-Global (`flaskforge ...`):
+### Global: `flaskforge ...`
 
 | Command | What it does |
 | --- | --- |
-| `startproject NAME [DIR] [--preset P] [-e EXT,...] [--install]` | Create a project. Presets: `minimal`, `web`, `api`, `full` |
+| `startproject NAME [DIR] [--preset P] [-e EXT,...] [--install] [--force] [--dry-run]` | Create a project. Presets: `minimal`, `web`, `api`, `full` |
 | `startapp NAME [--api]` | Create an app under `apps/` and register it in `INSTALLED_APPS` |
 | `add EXT... [--no-install] [--force]` | `pip install` extensions and wire them into the project |
 | `extensions` | List supported extensions and which are installed |
 
 `startapp`, `add` and `extensions` work from any subdirectory of a project.
+
+### Project-level: `python manage.py ...`
+
+All the commands above, plus:
+
+| Command | What it does |
+| --- | --- |
+| `runserver [-h HOST] [-p PORT]` | Dev server (port 8000, autoreload and debugger in development) |
+| `makemigrations [-m MSG]` | Create migrations (runs `init` the first time) |
+| `migrate` / `rollback` | Apply / revert migrations |
+| `createsuperuser` | Create an admin user (when `login` is installed) |
+| `check` | Load the app and report blueprints and routes |
+| `shell`, `routes`, `run` | Built-in Flask commands |
 
 ### Initialising inside an existing directory (e.g. a fresh git clone)
 
@@ -52,21 +70,10 @@ flaskforge startproject flask_notes . --preset web
 | `.git/`, `LICENSE`, any file flaskforge does not generate | untouched |
 | any other file flaskforge generates (`manage.py`, `config/settings.py`, ...) | **conflict** |
 
-All conflicts are detected before anything is written; if there are any, the command lists them
+All conflicts are detected before anything is written. If there are any, the command lists them
 and exits without changing a single file. Move the files away, or pass `--force` to overwrite
-them (README.md, `.gitignore` and `.env` files are still preserved, and directories are never
+them (`README.md`, `.gitignore` and `.env` files are still preserved, and directories are never
 replaced). Use `--dry-run` to preview the result without writing anything.
-
-Project-level (`python manage.py ...`) - the commands above plus:
-
-| Command | What it does |
-| --- | --- |
-| `runserver [-h HOST] [-p PORT]` | Dev server (port 8000, autoreload and debugger in development) |
-| `makemigrations [-m MSG]` | Create migrations (runs `init` the first time) |
-| `migrate` / `rollback` | Apply / revert migrations |
-| `createsuperuser` | Create an admin user (when `login` is installed) |
-| `check` | Load the app and report blueprints and routes |
-| `shell`, `routes`, `run` | Built-in Flask commands |
 
 ## Generated layout
 
@@ -92,8 +99,8 @@ Each app in `INSTALLED_APPS` is auto-loaded:
 
 Apps are named in the plural and classes in the singular: `startapp products` creates
 `apps/products/` (URL `/products/`, templates in `products/`) with `Product`, `ProductForm` and
-`ProductSchema`; only the last word of a snake_case name is singularized (`blog_categories` ->
-`BlogCategory`), and irregular plurals (`people` -> `Person`) and uncountable words (`news` -> `News`)
+`ProductSchema`. Only the last word of a snake_case name is singularized (`blog_categories` ->
+`BlogCategory`); irregular plurals (`people` -> `Person`) and uncountable words (`news` -> `News`)
 are handled.
 
 Blueprints mounted under `/api` are exempt from CSRF (token-authenticated JSON APIs).
@@ -150,11 +157,22 @@ Project metadata lives in `.flaskforge.json`.
 
 ```bash
 git clone https://github.com/dvrone/flaskforge.git && cd flaskforge
+python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 pytest
-python -m build && twine upload dist/*   # release (bump the version first)
+```
+
+CI runs the test suite on Python 3.9-3.13, builds and installs the package in a clean
+environment, and scaffolds a full-preset project with its own tests on every push and pull request.
+
+### Releasing
+
+```bash
+# bump the version in pyproject.toml and src/flaskforge/__init__.py, then:
+rm -rf dist && python -m build && twine upload dist/*
+git commit -am "Release X.Y.Z" && git tag vX.Y.Z && git push origin main --tags
 ```
 
 ## License
 
-See [LICENSE](LICENSE).
+See [LICENSE](https://github.com/dvrone/flaskforge/blob/main/LICENSE).
