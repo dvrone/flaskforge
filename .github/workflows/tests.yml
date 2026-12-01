@@ -79,6 +79,6 @@ jobs:
           python manage.py startapp products
           python manage.py startapp tags --api
           python manage.py check
-          python -m pytest -q
+          python manage.py test
           python manage.py makemigrations -m init
           python manage.py migrate

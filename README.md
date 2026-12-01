@@ -50,8 +50,25 @@ All the commands above, plus:
 | `makemigrations [-m MSG]` | Create migrations (runs `init` the first time) |
 | `migrate` / `rollback` | Apply / revert migrations |
 | `createsuperuser` | Create an admin user (when `login` is installed) |
+| `test [LABEL...] [pytest args]` | Run the tests with `APP_ENV=testing` (see below) |
 | `check` | Load the app and report blueprints and routes |
 | `shell`, `routes`, `run` | Built-in Flask commands |
+
+#### Running tests
+
+```bash
+python manage.py test                       # whole suite
+python manage.py test products              # tests/test_products.py (an app or topic name)
+python manage.py test products accounts     # several labels
+python manage.py test products -x -k create # anything after the labels goes to pytest
+python manage.py test tests/test_main.py::test_health   # paths and node ids work too
+```
+
+Labels come first. A label `x` is looked up as `tests/test_x.py`, `tests/x/`, `apps/x/tests/` and
+`apps/x/tests.py`; an unknown label is reported as an error instead of silently running nothing.
+Tests always run with `APP_ENV=testing` (in-memory SQLite, CSRF and rate limits off), whatever your
+shell or `.env` says, so they never touch your development database. The exit code is pytest's,
+which makes the command CI-friendly.
 
 ### Initialising inside an existing directory (e.g. a fresh git clone)
 

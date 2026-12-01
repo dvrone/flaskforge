@@ -40,7 +40,8 @@ python manage.py makemigrations -m "msg"  # create a migration
 python manage.py migrate                  # apply migrations
 python manage.py routes                   # list URL rules
 python manage.py shell
-pytest
+python manage.py test                     # run the tests (APP_ENV=testing)
+python manage.py test blog -x             # only tests/test_blog.py, stop at first failure
 ```
 
 Do not remove the `# forge:...` comments in `config/settings.py` and `core/extensions.py`:

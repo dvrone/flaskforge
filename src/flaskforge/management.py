@@ -7,7 +7,9 @@ is available too.
 
 from __future__ import annotations
 
+import importlib.util
 import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -85,6 +87,54 @@ def rollback(revision):
     flask_migrate.downgrade(revision=revision)
 
 
+# Where `manage.py test <label>` looks for the tests of an app / topic, in this order.
+_LABEL_CANDIDATES = ("tests/test_{l}.py", "tests/{l}", "apps/{l}/tests", "apps/{l}/tests.py")
+
+
+def _resolve_label(label: str) -> list:
+    """Turn a Django-style label (``products``) into pytest paths.
+
+    Paths (``tests/test_x.py``, ``tests/test_x.py::test_y``, ``some/dir``) pass through unchanged.
+    """
+    if "/" in label or "::" in label or label.endswith(".py"):
+        return [label]
+    found = [c.format(l=label) for c in _LABEL_CANDIDATES if Path(c.format(l=label)).exists()]
+    if found:
+        return found
+    if Path(label).exists():
+        return [label]
+    raise click.ClickException(
+        f"Unknown test label '{label}': found no tests/test_{label}.py, tests/{label}/ "
+        f"or apps/{label}/tests. Run `python manage.py test` to run everything."
+    )
+
+
+@click.command(
+    "test",
+    context_settings={"ignore_unknown_options": True, "allow_interspersed_args": False},
+    help=(
+        "Run the test suite (pytest) with APP_ENV=testing.\n\n"
+        "Optional leading LABELS select tests: an app or topic name (`products` -> "
+        "tests/test_products.py) or a path / node id. Every other argument goes to pytest, "
+        "e.g.  python manage.py test products accounts -x -k login"
+    ),
+)
+@click.argument("args", nargs=-1, type=click.UNPROCESSED)
+def run_tests(args):
+    if importlib.util.find_spec("pytest") is None:
+        raise click.ClickException("pytest is not installed. Run: pip install -r requirements-dev.txt")
+
+    args = list(args)
+    targets = []
+    while args and not args[0].startswith("-"):
+        targets += _resolve_label(args.pop(0))
+
+    # Tests must never run against the development/production configuration or database.
+    env = {**os.environ, "APP_ENV": "testing"}
+    command = [sys.executable, "-m", "pytest", *targets, *args]
+    raise SystemExit(subprocess.call(command, env=env))
+
+
 @click.command(help="Load the app and report blueprints / routes (sanity check).")
 def check():
     app = _create_app()
@@ -105,6 +155,6 @@ def execute_from_command_line(manage_file: str) -> None:
         create_app=_create_app,
         help="Project management utility (flaskforge). Run a command with --help for details.",
     )
-    for cmd in (*PROJECT_COMMANDS, runserver, makemigrations, migrate, rollback, check):
+    for cmd in (*PROJECT_COMMANDS, runserver, makemigrations, migrate, rollback, check, run_tests):
         cli.add_command(cmd)
     cli.main(prog_name="python manage.py")
