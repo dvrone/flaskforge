@@ -11,7 +11,7 @@ pip install -r requirements-dev.txt
 python manage.py runserver        # http://127.0.0.1:8000
 ```
 
-If the project uses a database, create the tables first:
+If the project has Flask-Migrate enabled (the `migrate` extension), create and apply the initial migration:
 
 ```bash
 python manage.py makemigrations -m "initial"
