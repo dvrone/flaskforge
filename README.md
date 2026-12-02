@@ -74,10 +74,11 @@ which makes the command CI-friendly.
 
 ```bash
 git clone git@github.com:you/flask-notes-app.git && cd flask-notes-app
-flaskforge startproject flask_notes . --preset web
+flaskforge startproject flask_notes . --preset web --dry-run  # preview first
+flaskforge startproject flask_notes . --preset web            # apply when ready
 ```
 
-`startproject` works in a non-empty directory. Existing files are never clobbered:
+`startproject` works in a non-empty directory. By default, it does not overwrite existing files:
 
 | Existing file | What happens |
 | --- | --- |
