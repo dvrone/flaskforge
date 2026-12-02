@@ -41,7 +41,7 @@ python manage.py migrate                  # apply migrations
 python manage.py routes                   # list URL rules
 python manage.py shell
 python manage.py test                     # run the tests (APP_ENV=testing)
-python manage.py test blog -x             # only tests/test_blog.py, stop at first failure
+python manage.py test main -x             # starter tests in tests/test_main.py; stop at first failure
 ```
 
 Do not remove the `# forge:...` comments in `config/settings.py` and `core/extensions.py`:
