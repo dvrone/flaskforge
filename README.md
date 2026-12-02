@@ -181,7 +181,8 @@ pytest
 ```
 
 CI runs the test suite on Python 3.9-3.13, builds and installs the package in a clean
-environment, and scaffolds a full-preset project with its own tests on every push and pull request.
+environment, and scaffolds a full-preset project with its own tests. The workflow runs on pushes
+to `main` and on pull requests.
 
 ### Releasing
 
