@@ -40,6 +40,9 @@ Requires Python 3.9+.
 
 `startapp`, `add` and `extensions` work from any subdirectory of a project.
 
+`flaskforge add --no-install` skips `pip install` but still configures the extensions
+and updates the project's requirements files. It is not a dry run.
+
 ### Project-level: `python manage.py ...`
 
 All the commands above, plus:
