@@ -149,12 +149,18 @@ Add a new extension by appending one `Extension(...)` entry to `src/flaskforge/r
 
 ### Admin panel
 
+On a fresh project, create and apply the initial database migration before creating an admin:
+
 ```bash
-python manage.py add admin
+python manage.py add admin migrate
+python manage.py makemigrations -m "accounts"
+python manage.py migrate
 python manage.py createsuperuser
 python manage.py runserver
 # sign in at /accounts/login, then open /admin/
 ```
+
+If the accounts migration has already been applied, skip `makemigrations` and `migrate`.
 
 Register models of your own apps in `apps/<name>/admin.py` (generated automatically by
 `startapp` when `admin` is installed). Always use `SecureModelView` from `core/admin_views.py`:
