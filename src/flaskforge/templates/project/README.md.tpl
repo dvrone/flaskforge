@@ -49,6 +49,10 @@ flaskforge uses them to know where to insert code.
 
 ## Deployment
 
+Before building the Docker image, add `.env` to `.dockerignore` in the project root
+so local secrets are not copied into the image. Pass production secrets as environment
+variables when starting the container.
+
 ```bash
 APP_ENV=production SECRET_KEY=... gunicorn wsgi:app
 # or: docker build -t [[ project_slug ]] . && docker run -e SECRET_KEY=... -p 8000:8000 [[ project_slug ]]
