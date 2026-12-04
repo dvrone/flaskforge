@@ -42,7 +42,7 @@ Requires Python 3.9+.
 
 ### Project-level: `python manage.py ...`
 
-All the commands above, plus:
+`startapp`, `add`, and `extensions` also work here, along with the commands below. Use `flaskforge startproject` to create a project.
 
 | Command | What it does |
 | --- | --- |
