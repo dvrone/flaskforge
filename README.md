@@ -33,7 +33,7 @@ Requires Python 3.9+.
 
 | Command | What it does |
 | --- | --- |
-| `startproject NAME [DIR] [--preset P] [-e EXT,...] [--install] [--force] [--dry-run]` | Create a project. Presets: `minimal`, `web`, `api`, `full` |
+| `startproject NAME [DIR] [--preset P] [-e EXT,...] [--install] [--force] [--dry-run]` | Create a project. Presets: `minimal`, `web`, `api`, `full`. Use `-e` or `--with` to add extensions to the chosen preset. |
 | `startapp NAME [--api]` | Create an app under `apps/` and register it in `INSTALLED_APPS` |
 | `add EXT... [--no-install] [--force]` | `pip install` extensions and wire them into the project |
 | `extensions` | List supported extensions and which are installed |
