@@ -40,6 +40,8 @@ Requires Python 3.9+.
 
 `startapp`, `add` and `extensions` work from any subdirectory of a project.
 
+`flaskforge startproject --install` installs dependencies into the Python environment that runs FlaskForge. If you installed FlaskForge with pipx, use the setup above to install dependencies in your project's virtual environment instead.
+
 `flaskforge add --no-install` skips `pip install` but still configures the extensions
 and updates the project's requirements files. It is not a dry run.
 
