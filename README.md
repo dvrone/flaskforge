@@ -121,7 +121,7 @@ Each app in `INSTALLED_APPS` is auto-loaded:
 | `models.py` | Imported so the ORM and migrations see your models |
 | `events.py` | Imported (e.g. Flask-SocketIO handlers) |
 | `admin.py` | Imported (Flask-Admin model views, like Django's `admin.py`) |
-| `views.py` | Must define `bp` (or a `blueprints` list) |
+| `views.py` | Define `bp` or a non-empty `blueprints` list. If both are defined, a non-empty list takes precedence. |
 | `commands.py` | `commands = [...]` are added to the CLI |
 
 Apps are named in the plural and classes in the singular: `startapp products` creates
