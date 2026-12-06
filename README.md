@@ -36,7 +36,7 @@ Requires Python 3.9+.
 | `startproject NAME [DIR] [--preset P] [-e EXT,...] [--install] [--force] [--dry-run]` | Create a project. Presets: `minimal`, `web`, `api`, `full`. Use `-e` or `--with` to add extensions to the chosen preset. |
 | `startapp NAME [--api]` | Create an app under `apps/` and register it in `INSTALLED_APPS` |
 | `add EXT... [--no-install] [--force]` | `pip install` extensions and wire them into the project |
-| `extensions` | List supported extensions and which are installed |
+| `extensions` | List supported extensions and presets. A checkmark means the extension is configured in the current project, not that its Python packages are installed. |
 
 `startapp`, `add` and `extensions` work from any subdirectory of a project.
 
