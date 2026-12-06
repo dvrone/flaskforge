@@ -104,11 +104,15 @@ replaced). Use `--dry-run` to preview the result without writing anything. The p
 config/settings.py   Base / Development / Testing / Production configs, INSTALLED_APPS
 core/__init__.py     create_app() factory; loads every app in INSTALLED_APPS
 core/extensions.py   extension instances (db, login_manager, ...), filled in by `add`
-apps/<name>/         views.py (bp), models.py, templates/<name>/, tests in tests/
+apps/<name>/         views.py (bp), models.py; tests in tests/
 templates/ static/   shared templates (base.html) and assets
 tests/               pytest, with app/client fixtures
 wsgi.py Dockerfile .env
 ```
+
+`startapp products` creates an HTML page at `/products/` and a template in
+`apps/products/templates/products/`. With `startapp products --api`, the starter
+route returns JSON at `/api/products/` and no HTML template is generated.
 
 Each app in `INSTALLED_APPS` is auto-loaded:
 
