@@ -53,7 +53,8 @@ and updates the project's requirements files. It is not a dry run.
 | --- | --- |
 | `runserver [-h HOST] [-p PORT]` | Dev server (port 8000, autoreload and debugger in development) |
 | `makemigrations [-m MSG]` | Create migrations (runs `init` the first time) |
-| `migrate` / `rollback` | Apply / revert migrations |
+| `migrate [--revision REV]` | Apply migrations up to `REV` (default: `head`) |
+| `rollback [--revision REV]` | Revert migrations to `REV` (default: `-1`, one revision back) |
 | `createsuperuser` | Create an admin user (when `login` is installed) |
 | `test [LABEL...] [pytest args]` | Run the tests with `APP_ENV=testing` (see below) |
 | `check` | Load the app and report blueprints and routes |
