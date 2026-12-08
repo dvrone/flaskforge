@@ -34,7 +34,7 @@ Requires Python 3.9+.
 | Command | What it does |
 | --- | --- |
 | `startproject NAME [DIR] [--preset P] [-e EXT,...] [--install] [--force] [--dry-run]` | Create a project. Presets: `minimal`, `web`, `api`, `full`. Use `-e` or `--with` to add extensions to the chosen preset. |
-| `startapp NAME [--api]` | Create an app under `apps/` and register it in `INSTALLED_APPS` |
+| `startapp NAME [--api] [--force]` | Create an app under `apps/` and register it in `INSTALLED_APPS`. `--force` can overwrite generated files outside the new app directory, such as `tests/test_NAME.py`, but cannot replace an existing app directory. |
 | `add EXT... [--no-install] [--force]` | `pip install` extensions and wire them into the project |
 | `extensions` | List supported extensions and presets. A checkmark means the extension is configured in the current project, not that its Python packages are installed. |
 
