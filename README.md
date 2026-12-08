@@ -57,7 +57,7 @@ and updates the project's requirements files. It is not a dry run.
 | `rollback [--revision REV]` | Revert migrations to `REV` (default: `-1`, one revision back) |
 | `createsuperuser` | Create an admin user (when `login` is installed) |
 | `test [LABEL...] [pytest args]` | Run the tests with `APP_ENV=testing` (see below) |
-| `check` | Load the app and report blueprints and routes |
+| `check` | Load the app and count blueprints and routes, excluding the built-in `static` endpoint. Use `routes` to list individual routes. |
 | `shell`, `routes`, `run` | Built-in Flask commands |
 
 #### Running tests
