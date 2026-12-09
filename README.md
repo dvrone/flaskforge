@@ -51,7 +51,7 @@ and updates the project's requirements files. It is not a dry run.
 
 | Command | What it does |
 | --- | --- |
-| `runserver [-h HOST] [-p PORT]` | Dev server (port 8000, autoreload and debugger in development) |
+| `runserver [-h HOST] [-p PORT] [--debug/--no-debug] [--reload/--no-reload]` | Start the dev server (port 8000 by default). Debug mode defaults to the app configuration; autoreload defaults to the resulting debug setting. |
 | `makemigrations [-m MSG]` | Create migrations (runs `init` the first time) |
 | `migrate [--revision REV]` | Apply migrations up to `REV` (default: `head`) |
 | `rollback [--revision REV]` | Revert migrations to `REV` (default: `-1`, one revision back) |
