@@ -70,8 +70,8 @@ python manage.py test products -x -k create # anything after the labels goes to 
 python manage.py test tests/test_main.py::test_health   # paths and node ids work too
 ```
 
-Labels come first. A label `x` is looked up as `tests/test_x.py`, `tests/x/`, `apps/x/tests/` and
-`apps/x/tests.py`; an unknown label is reported as an error instead of silently running nothing.
+Labels come first. A label `x` passes all matching paths to pytest: `tests/test_x.py`, `tests/x/`,
+`apps/x/tests/` and `apps/x/tests.py`. An unknown label is reported as an error instead of silently running nothing.
 Tests always run with `APP_ENV=testing` (in-memory SQLite, CSRF and rate limits off), whatever your
 shell or `.env` says, so they never touch your development database. The exit code is pytest's,
 which makes the command CI-friendly.
