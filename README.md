@@ -98,6 +98,7 @@ All conflicts are detected before anything is written. If there are any, the com
 and exits without changing a single file. Move the files away, or pass `--force` to overwrite
 them (`README.md`, `.gitignore` and `.env` files are still preserved, and directories are never
 replaced). Use `--dry-run` to preview the result without writing anything. The preview can exit successfully even when it reports conflicts, so check its output before applying.
+Even with `--install`, `--dry-run` does not install dependencies.
 
 ## Generated layout
 
