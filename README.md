@@ -62,7 +62,7 @@ Use `-e`/`--with` to add extensions to a preset. `socketio` and `talisman` are n
 
 | Command | What it does |
 | --- | --- |
-| `runserver [-h HOST] [-p PORT] [--debug/--no-debug] [--reload/--no-reload]` | Start the dev server (port 8000 by default). Debug mode defaults to the app configuration; autoreload defaults to the resulting debug setting. |
+| `runserver [-h HOST] [-p PORT] [--debug/--no-debug] [--reload/--no-reload]` | Start the dev server (listens on `127.0.0.1:8000` by default). Debug mode defaults to the app configuration; autoreload defaults to the resulting debug setting. |
 | `makemigrations [-m MSG]` | Create migrations (runs `init` the first time) |
 | `migrate [--revision REV]` | Apply migrations up to `REV` (default: `head`) |
 | `rollback [--revision REV]` | Revert migrations to `REV` (default: `-1`, one revision back) |
