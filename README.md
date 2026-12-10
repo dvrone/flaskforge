@@ -45,6 +45,17 @@ Requires Python 3.9+.
 `flaskforge add --no-install` skips `pip install` but still configures the extensions
 and updates the project's requirements files. It is not a dry run.
 
+### Presets
+
+| Preset | Extensions included |
+| --- | --- |
+| `minimal` | none |
+| `web` | `sqlalchemy`, `migrate`, `login`, `wtf` |
+| `api` | `sqlalchemy`, `migrate`, `marshmallow`, `cors`, `jwt`, `limiter` |
+| `full` | `sqlalchemy`, `migrate`, `login`, `wtf`, `mail`, `cors`, `jwt`, `cache`, `limiter`, `babel`, `marshmallow`, `admin`, `compress`, `debugtoolbar` |
+
+Use `-e`/`--with` to add extensions to a preset. `socketio` and `talisman` are not in any preset, so add them with `-e` or `flaskforge add`.
+
 ### Project-level: `python manage.py ...`
 
 `startapp`, `add`, and `extensions` also work here, along with the commands below. Use `flaskforge startproject` to create a project.
