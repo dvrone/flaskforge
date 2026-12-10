@@ -73,6 +73,8 @@ Use `-e`/`--with` to add extensions to a preset. `socketio` and `talisman` are n
 
 #### Running tests
 
+`manage.py test` requires pytest. If it is missing, run `python -m pip install -r requirements-dev.txt` in the project's environment.
+
 ```bash
 python manage.py test                       # whole suite
 python manage.py test products              # tests/test_products.py (an app or topic name)
