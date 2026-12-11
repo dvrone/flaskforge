@@ -56,7 +56,7 @@ and updates the project's requirements files. It is not a dry run.
 | `api` | `sqlalchemy`, `migrate`, `marshmallow`, `cors`, `jwt`, `limiter` |
 | `full` | `sqlalchemy`, `migrate`, `login`, `wtf`, `mail`, `cors`, `jwt`, `cache`, `limiter`, `babel`, `marshmallow`, `admin`, `compress`, `debugtoolbar` |
 
-Use `-e`/`--with` to add extensions to a preset. `socketio` and `talisman` are not in any preset, so add them with `-e` or `flaskforge add`.
+Use `-e`/`--with` to add extensions to a preset, either as `-e socketio,talisman` or as `-e socketio -e talisman`. `socketio` and `talisman` are not in any preset, so add them with `-e` or `flaskforge add`.
 
 ### Project-level: `python manage.py ...`
 
