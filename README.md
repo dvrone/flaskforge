@@ -81,6 +81,7 @@ python manage.py test products -x -k create # anything after the labels goes to 
 python manage.py test tests/test_main.py::test_health   # paths and node ids work too
 ```
 
+Relative test paths are resolved from the directory containing `manage.py`.
 Labels come first. A label `x` passes all matching paths to pytest: `tests/test_x.py`, `tests/x/`,
 `apps/x/tests/` and `apps/x/tests.py`. An unknown label is reported as an error instead of silently running nothing.
 Tests always run with `APP_ENV=testing` (in-memory SQLite, CSRF and rate limits off), whatever your
