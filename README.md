@@ -27,6 +27,8 @@ python manage.py runserver           # http://127.0.0.1:8000
 The PyPI package is called **`flaskforge-cli`**; the command and the Python package are `flaskforge`.
 Requires Python 3.9+.
 
+Run `flaskforge --version` to check which CLI version is installed.
+
 ## Commands
 
 ### Global: `flaskforge ...`
