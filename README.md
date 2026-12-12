@@ -100,7 +100,7 @@ flaskforge startproject flask_notes . --preset web --dry-run  # preview first
 flaskforge startproject flask_notes . --preset web            # apply when ready
 ```
 
-If the current folder already has a valid project name, `flaskforge startproject .` uses that name and scaffolds in place.
+If the current folder already has a valid project name, `flaskforge startproject .` uses that name and scaffolds in place. Project names must start with an ASCII letter and may contain only ASCII letters, digits, hyphens, and underscores.
 
 `startproject` works in a non-empty directory. By default, it does not overwrite existing files:
 
