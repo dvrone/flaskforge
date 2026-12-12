@@ -73,6 +73,8 @@ Use `-e`/`--with` to add extensions to a preset, either as `-e socketio,talisman
 | `check` | Load the app and count blueprints and routes, excluding the built-in `static` endpoint. Use `routes` to list individual routes. |
 | `shell`, `routes`, `run` | Built-in Flask commands |
 
+`makemigrations`, `migrate`, and `rollback` require the `migrate` extension. For a default `minimal` project, add it with `python manage.py add migrate`.
+
 #### Running tests
 
 `manage.py test` requires pytest. If it is missing, run `python -m pip install -r requirements-dev.txt` in the project's environment.
