@@ -130,6 +130,8 @@ tests/               pytest, with app/client fixtures
 wsgi.py Dockerfile .env
 ```
 
+Use lowercase snake_case app names such as `user_profiles`; hyphens are not allowed.
+
 `startapp products` creates an HTML page at `/products/` and a template in
 `apps/products/templates/products/`. With `startapp products --api`, the starter
 route returns JSON at `/api/products/` and no HTML template is generated.
