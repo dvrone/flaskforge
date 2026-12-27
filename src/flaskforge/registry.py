@@ -211,13 +211,20 @@ _ALL = [
         key="socketio",
         title="Flask-SocketIO",
         description="WebSockets (socketio). Put handlers in apps/<name>/events.py",
-        packages=("Flask-SocketIO",),
+        packages=("Flask-SocketIO", "simple-websocket"),
         imports=("from flask_socketio import SocketIO",),
         instances=("socketio = SocketIO()",),
         init=('socketio.init_app(app, cors_allowed_origins=app.config["SOCKETIO_CORS_ORIGINS"])',),
-        settings=('SOCKETIO_CORS_ORIGINS = os.getenv("SOCKETIO_CORS_ORIGINS", "*")',),
-        env=(("SOCKETIO_CORS_ORIGINS", "*"),),
-        notes="manage.py runserver automatically uses socketio.run().",
+        settings=(
+            "# Comma-separated list of allowed origins; empty = same origin only.",
+            'SOCKETIO_CORS_ORIGINS = [o.strip() for o in os.getenv("SOCKETIO_CORS_ORIGINS", "").split(",") if o.strip()] or None',
+        ),
+        env=(("SOCKETIO_CORS_ORIGINS", ""),),
+        notes=(
+            "manage.py runserver uses socketio.run(). Socket.IO accepts same-origin connections only; "
+            "for a frontend on another origin set SOCKETIO_CORS_ORIGINS=http://localhost:5173 in .env "
+            "(comma-separated for several)."
+        ),
     ),
     Extension(
         key="admin",

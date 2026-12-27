@@ -9,7 +9,7 @@ def main():
     except ImportError as exc:
         raise ImportError(
             "Couldn't import flaskforge. Is it installed in this environment? "
-            "(pip install flaskforge)"
+            "(pip install flaskforge-cli)"
         ) from exc
     execute_from_command_line(__file__)
 

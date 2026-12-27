@@ -15,6 +15,10 @@ def create_app(config_name=None):
     app = Flask(__name__, root_path=str(config.BASE_DIR), instance_relative_config=True)
     app.config.from_object(config)
 
+    # Import before extensions bind, so Socket.IO handlers attach to every app instance.
+    for dotted in app.config["INSTALLED_APPS"]:
+        if _has(f"{dotted}.events"):
+            importlib.import_module(f"{dotted}.events")
     extensions.init_extensions(app)
     register_apps(app)
     register_error_handlers(app)

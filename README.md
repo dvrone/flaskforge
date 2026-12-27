@@ -176,7 +176,7 @@ Blueprints mounted under `/api` are exempt from CSRF (token-authenticated JSON A
 | `limiter` | Flask-Limiter | |
 | `babel` | Flask-Babel | |
 | `marshmallow` | Flask-Marshmallow | Requires `sqlalchemy` |
-| `socketio` | Flask-SocketIO | `runserver` uses `socketio.run()` automatically |
+| `socketio` | Flask-SocketIO | `runserver` uses `socketio.run()` automatically. Only same-origin connections are allowed by default; set `SOCKETIO_CORS_ORIGINS` (comma-separated) in `.env` for a frontend on another origin. Handlers go in `apps/<name>/events.py` |
 | `debugtoolbar` | Flask-DebugToolbar | Dev dependency, active only when `DEBUG=True` |
 | `talisman` | Flask-Talisman | HTTPS forced in production |
 | `compress` | Flask-Compress | |
