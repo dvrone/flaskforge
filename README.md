@@ -204,7 +204,7 @@ automatically and it must be initialised.
 `add` inserts code above the `# forge:...` marker comments in `core/extensions.py` and
 `config/settings.py` - please keep those comments. Operations are idempotent (running the same
 command twice changes nothing) and existing files are never overwritten without `--force`.
-Project metadata lives in `.flaskforge.json`.
+Project metadata lives in `.flaskforge.json`. `add --force` does not reinstall or reconfigure extensions already recorded there.
 
 ## Development
 
