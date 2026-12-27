@@ -108,7 +108,7 @@ If the current folder already has a valid project name, `flaskforge startproject
 
 | Existing file | What happens |
 | --- | --- |
-| `README.md` | kept exactly as is |
+| `README.md`, `AGENTS.md` | kept exactly as is |
 | `.gitignore` | missing entries are appended, your lines stay first |
 | `.env`, `.env.example` | missing `KEY=value` pairs are appended, your values stay |
 | `.git/`, `LICENSE`, any file flaskforge does not generate | untouched |
@@ -116,7 +116,7 @@ If the current folder already has a valid project name, `flaskforge startproject
 
 All conflicts are detected before anything is written. If there are any, the command lists them
 and exits without changing a single file. Move the files away, or pass `--force` to overwrite
-them (`README.md`, `.gitignore` and `.env` files are still preserved, and directories are never
+them (`README.md`, `AGENTS.md`, `.gitignore` and `.env` files are still preserved, and directories are never
 replaced). Use `--dry-run` to preview the result without writing anything. The preview can exit successfully even when it reports conflicts, so check its output before applying.
 Even with `--install`, `--dry-run` does not install dependencies.
 
@@ -129,8 +129,12 @@ core/extensions.py   extension instances (db, login_manager, ...), filled in by 
 apps/<name>/         views.py (bp), models.py; tests in tests/
 templates/ static/   shared templates (base.html) and assets
 tests/               pytest, with app/client fixtures
-wsgi.py Dockerfile .env
+wsgi.py Dockerfile .env AGENTS.md
 ```
+
+`AGENTS.md` tells AI coding agents (Claude Code, Codex, Cursor, ...) how the project works: use `manage.py`
+commands instead of hand-wiring, keep the `# forge:` markers, run `manage.py test`, and keep the security
+defaults. flaskforge itself is described for LLMs in [`llms.txt`](https://raw.githubusercontent.com/dvrone/flaskforge/main/llms.txt).
 
 Use lowercase snake_case app names such as `user_profiles`; hyphens are not allowed.
 

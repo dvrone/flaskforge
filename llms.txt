@@ -1,0 +1,26 @@
+# flaskforge
+
+> flaskforge is a Django-like CLI for Flask. `flaskforge startproject` scaffolds a large, well-structured Flask project (app factory, per-environment settings, Django-style INSTALLED_APPS, tests, Docker) and `manage.py add <extension>` installs and wires Flask extensions (SQLAlchemy, Migrate, Login, Admin, WTF, Mail, CORS, JWT, Cache, Limiter, Babel, Marshmallow, SocketIO, Talisman, Compress, DebugToolbar). Install with `pipx install flaskforge-cli` (PyPI name `flaskforge-cli`; the command is `flaskforge`). Python 3.9+.
+
+Key facts for agents:
+- Projects are managed with `python manage.py ...`: `startapp NAME [--api]`, `add EXT...`, `test [LABEL] [pytest args]`, `makemigrations`, `migrate`, `runserver`, `routes`, `check`.
+- Generated projects contain an `AGENTS.md` with the conventions; the `# forge:` marker comments in `config/settings.py` and `core/extensions.py` must never be removed.
+- Apps live in `apps/<plural_name>/`; classes are singular (`products` -> `Product`). Apps auto-load `models.py`, `events.py`, `admin.py`, `views.py` (`bp`), `commands.py`.
+- `startproject` also works in a non-empty directory (e.g. a fresh git clone): conflicts are reported before anything is written; use `--dry-run` to preview.
+
+## Docs
+
+- [README](https://raw.githubusercontent.com/dvrone/flaskforge/main/README.md): install, all commands, presets, extensions, generated layout, admin panel.
+- [AGENTS.md](https://raw.githubusercontent.com/dvrone/flaskforge/main/AGENTS.md): how to work on the flaskforge repository itself.
+- [PyPI](https://pypi.org/project/flaskforge-cli/): releases.
+
+## Source
+
+- [Extension catalogue](https://raw.githubusercontent.com/dvrone/flaskforge/main/src/flaskforge/registry.py): every supported extension and the presets (`minimal`, `web`, `api`, `full`).
+- [Generators](https://raw.githubusercontent.com/dvrone/flaskforge/main/src/flaskforge/generators.py): startproject / startapp / add logic.
+- [Project templates](https://github.com/dvrone/flaskforge/tree/main/src/flaskforge/templates): files copied into generated projects.
+
+## Optional
+
+- [Tests](https://github.com/dvrone/flaskforge/tree/main/tests): integration tests that generate real projects.
+- [CI workflow](https://raw.githubusercontent.com/dvrone/flaskforge/main/.github/workflows/tests.yml)

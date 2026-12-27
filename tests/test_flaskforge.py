@@ -362,3 +362,22 @@ def test_startapp_registers_in_manifest_and_settings(runner, tmp_path, monkeypat
     manifest = json.loads((root / ".flaskforge.json").read_text())
     assert manifest["apps"] == ["apps.main", "apps.notes"]
     assert (root / "config/settings.py").read_text().count('"apps.notes",') == 1
+
+
+# --------------------------------------------------------------------------- AGENTS.md
+def test_generated_project_has_agents_md(runner, tmp_path):
+    root = make_project(runner, tmp_path, "--preset", "web")
+    agents = (root / "AGENTS.md").read_text()
+    assert agents.startswith("# AGENTS.md - demo")
+    for must_mention in ("# forge:", "manage.py startapp", "manage.py add", "manage.py test", "SecureModelView"):
+        assert must_mention in agents
+    assert "[[" not in agents and "[%" not in agents  # fully rendered
+
+
+def test_existing_agents_md_is_preserved(runner, tmp_path, monkeypatch):
+    repo = _existing_repo(tmp_path, **{"AGENTS.md": "my own rules\n"})
+    monkeypatch.chdir(repo)
+    result = invoke(runner, "startproject", "demo", ".")
+    assert result.exit_code == 0
+    assert (repo / "AGENTS.md").read_text() == "my own rules\n"
+    assert "keep     AGENTS.md" in result.output

@@ -80,7 +80,7 @@ def parse_with(values) -> list:
 
 
 # Files that already exist in the target directory are handled, never clobbered:
-KEEP_FILES = {"README.md"}                 # left exactly as it is
+KEEP_FILES = {"README.md", "AGENTS.md"}    # left exactly as they are
 MERGE_LINES = {".gitignore"}               # missing entries are appended
 MERGE_ENV = {".env", ".env.example"}       # missing KEY=value pairs are appended
 _PRESERVED = KEEP_FILES | MERGE_LINES | MERGE_ENV
@@ -175,7 +175,7 @@ def create_project(name: str, directory: str | None, preset: str, extra: list,
         raise click.ClickException(
             f"{already}These files already exist in {target} and would be overwritten:\n{shown}\n"
             "Nothing was written. Move them away, or re-run with --force to overwrite them "
-            "(README.md, .gitignore and .env files are always preserved)."
+            "(README.md, AGENTS.md, .gitignore and .env files are always preserved)."
         )
     if conflicts:
         click.secho(f"--force: overwriting {len(conflicts)} existing file(s)", fg="red")
