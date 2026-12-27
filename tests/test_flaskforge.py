@@ -381,3 +381,15 @@ def test_existing_agents_md_is_preserved(runner, tmp_path, monkeypatch):
     assert result.exit_code == 0
     assert (repo / "AGENTS.md").read_text() == "my own rules\n"
     assert "keep     AGENTS.md" in result.output
+
+
+def test_socketio_requirement_keeps_python39_working(runner, tmp_path, monkeypatch):
+    """simple-websocket 1.3.x breaks Flask-SocketIO on Python 3.9; the marker pins it there only."""
+    root = make_project(runner, tmp_path)
+    monkeypatch.chdir(root)
+    invoke(runner, "add", "--no-install", "socketio")
+    reqs = (root / "requirements.txt").read_text()
+    assert "Flask-SocketIO" in reqs
+    assert 'simple-websocket<1.3; python_version < "3.10"' in reqs
+    invoke(runner, "add", "--no-install", "socketio")  # idempotent
+    assert (root / "requirements.txt").read_text().count("simple-websocket") == 1

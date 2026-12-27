@@ -211,7 +211,8 @@ _ALL = [
         key="socketio",
         title="Flask-SocketIO",
         description="WebSockets (socketio). Put handlers in apps/<name>/events.py",
-        packages=("Flask-SocketIO", "simple-websocket"),
+        # simple-websocket 1.3.x uses Python 3.10+ syntax but declares >=3.6: it breaks Flask-SocketIO on 3.9.
+        packages=("Flask-SocketIO", 'simple-websocket<1.3; python_version < "3.10"'),
         imports=("from flask_socketio import SocketIO",),
         instances=("socketio = SocketIO()",),
         init=('socketio.init_app(app, cors_allowed_origins=app.config["SOCKETIO_CORS_ORIGINS"])',),

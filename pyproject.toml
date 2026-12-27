@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "flaskforge-cli"
-version = "0.1.6"
+version = "0.1.7"
 description = "Django-like CLI that scaffolds and extends large Flask projects"
 readme = "README.md"
 requires-python = ">=3.9"
@@ -16,7 +16,12 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest", "Flask-SocketIO", "simple-websocket"]
+dev = [
+    "pytest",
+    "Flask-SocketIO",
+    # simple-websocket 1.3.x has Python 3.10+ syntax but declares >=3.6, which breaks Flask-SocketIO on 3.9
+    "simple-websocket<1.3; python_version < '3.10'",
+]
 
 [project.scripts]
 flaskforge = "flaskforge.cli:main"
