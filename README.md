@@ -9,7 +9,7 @@
   <a href="https://pypi.org/project/flaskforge-cli/"><img src="https://img.shields.io/pypi/v/flaskforge-cli" alt="PyPI version"></a>
 </p>
 
-<p align="center"><b>English</b> | <a href="https://github.com/dvrone/flaskforge/blob/main/README.zh.md">简体中文</a> | <a href="https://github.com/dvrone/flaskforge/blob/main/README.ja.md">日本語</a></p>
+<p align="center"><b>English</b> | <a href="https://github.com/dvrone/flaskforge/blob/main/README.zh.md">简体中文</a> | <a href="https://github.com/dvrone/flaskforge/blob/main/README.ja.md">日本語</a> | <a href="https://github.com/dvrone/flaskforge/blob/main/README.de.md">Deutsch</a> | <a href="https://github.com/dvrone/flaskforge/blob/main/README.ru.md">Русский</a></p>
 
 flaskforge scaffolds a large, well-structured Flask project
 (app factory, settings per environment, Django-style `INSTALLED_APPS`, tests, Docker)
