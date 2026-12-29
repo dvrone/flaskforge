@@ -9,6 +9,8 @@
   <a href="https://pypi.org/project/flaskforge-cli/"><img src="https://img.shields.io/pypi/v/flaskforge-cli" alt="PyPI version"></a>
 </p>
 
+<p align="center"><b>English</b> | <a href="README.zh.md">简体中文</a> | <a href="README.ja.md">日本語</a></p>
+
 flaskforge scaffolds a large, well-structured Flask project
 (app factory, settings per environment, Django-style `INSTALLED_APPS`, tests, Docker)
 and wires up Flask extensions with a single command.
