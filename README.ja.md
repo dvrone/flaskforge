@@ -9,7 +9,7 @@
   <a href="https://pypi.org/project/flaskforge-cli/"><img src="https://img.shields.io/pypi/v/flaskforge-cli" alt="PyPI version"></a>
 </p>
 
-<p align="center"><a href="README.md">English</a> | <a href="README.zh.md">简体中文</a> | <b>日本語</b></p>
+<p align="center"><a href="https://github.com/dvrone/flaskforge/blob/main/README.md">English</a> | <a href="https://github.com/dvrone/flaskforge/blob/main/README.zh.md">简体中文</a> | <b>日本語</b></p>
 
 flaskforge は、大規模開発に適した構成の Flask プロジェクト
 （アプリケーションファクトリ、環境ごとの設定、Django 風の `INSTALLED_APPS`、テスト、Docker）を生成し、
